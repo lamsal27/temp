@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>18 Days — Command Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #141414;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #c8a96e;
+    --accent-dim: #8a6f3e;
+    --text: #e8e4dc;
+    --text-muted: #7a7570;
+    --text-dim: #4a4540;
+    --green: #4a7c59;
+    --green-light: #6aab7e;
+    --amber: #b8760a;
+    --amber-light: #d4920f;
+    --red: #8b3a3a;
+    --red-light: #c05050;
+    --serif: 'Playfair Display', Georgia, serif;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 4rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .title-block h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  .title-block h1 span {
+    color: var(--accent);
+  }
+
+  .title-block .subtitle {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+
+  .countdown-block {
+    text-align: right;
+  }
+
+  #days-remaining {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .countdown-block .label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  #today-date {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 0.25rem;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 4rem;
+    display: grid;
+    gap: 3rem;
+  }
+
+  /* SECTION HEADER */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent-dim);
+    margin-bottom: 1.25rem;
+  }
+
+  /* MANTRA BLOCK */
+  .mantra {
+    border-left: 2px solid var(--accent);
+    padding: 1.25rem 1.75rem;
+    background: var(--surface);
+  }
+
+  .mantra p {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--text);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .mantra p + p {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-style: normal;
+    font-family: var(--sans);
+    font-weight: 300;
+  }
+
+  /* GRID LAYOUTS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+
+  @media (max-width: 768px) {
+    .header { padding: 2rem; }
+    .main { padding: 2rem; }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+
+  /* CHAPTER TICK LIST */
+  .chapter-group { margin-bottom: 1.1rem; }
+  .chapter-group:last-child { margin-bottom: 0; }
+  .chapter-group-label {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-dim);
+    margin-bottom: 0.4rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .chapter-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid #1e1e1e;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .chapter-item:last-child { border-bottom: none; }
+  .chapter-item:hover { background: var(--surface2); }
+  .chapter-tick {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem;
+    color: transparent;
+    transition: all 0.15s;
+    background: transparent;
+  }
+  .chapter-item.done .chapter-tick {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .chapter-item.done .chapter-name {
+    color: var(--text-dim);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-dim);
+  }
+  .chapter-name {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    transition: color 0.15s;
+  }
+  .chapter-progress {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-top: 0.75rem;
+  }
+  .chapter-progress span { color: var(--green-light); }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+
+  /* DAY TRACKER - THREE STATE */
+  .tracker-list { display: flex; flex-direction: column; gap: 5px; }
+  .tracker-row {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .tracker-row.is-today { border-color: var(--accent-dim); }
+  .tracker-row.is-success { border-color: var(--green); background: #0d1a10; }
+  .tracker-row.is-failure { border-color: var(--red); background: #1a0d0d; }
+  .tracker-day-label { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); }
+  .tracker-row.is-today .tracker-day-label { color: var(--accent); }
+  .tracker-row.is-success .tracker-day-label { color: var(--green-light); }
+  .tracker-row.is-failure .tracker-day-label { color: var(--red-light); }
+  .tracker-date { font-size: 0.8rem; color: var(--text-dim); }
+  .tracker-row.is-today .tracker-date { color: var(--text-muted); }
+  .tracker-btns { display: flex; gap: 6px; }
+  .tracker-btn {
+    width: 30px; height: 30px; border-radius: 3px;
+    border: 1px solid var(--border); background: transparent;
+    cursor: pointer; font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; color: var(--text-dim);
+  }
+  .tracker-btn:hover { border-color: var(--text-muted); color: var(--text); }
+  .tracker-btn.active-success { background: var(--green); border-color: var(--green); color: #fff; }
+  .tracker-btn.active-failure { background: var(--red); border-color: var(--red); color: #fff; }
+  .tracker-summary {
+    display: flex; gap: 1.5rem; margin-top: 0.75rem;
+    font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted);
+  }
+  .tracker-summary .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+  .dot-green { background: var(--green-light); }
+  .dot-red { background: var(--red-light); }
+  .dot-dim { background: var(--text-dim); }
+
+  .card-title {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  /* DAILY ROUTINE */
+  .routine-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .routine-row:last-child { border-bottom: none; }
+
+  .time-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    padding-top: 0.1rem;
+  }
+
+  .routine-desc {
+    font-size: 0.88rem;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .routine-desc small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  /* TIERS */
+  .tier {
+    padding: 1rem 1.25rem;
+    border-left: 3px solid;
+    margin-bottom: 0.75rem;
+    background: var(--surface2);
+  }
+
+  .tier:last-child { margin-bottom: 0; }
+  .tier-1 { border-color: var(--green-light); }
+  .tier-2 { border-color: var(--amber-light); }
+  .tier-3 { border-color: var(--red-light); }
+
+  .tier-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .tier-name {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .tier-1 .tier-name { color: var(--green-light); }
+  .tier-2 .tier-name { color: var(--amber-light); }
+  .tier-3 .tier-name { color: var(--red-light); }
+
+  .tier-time {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+
+  .tier-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* RULES LIST */
+  .rule-item {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.5rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .rule-item:last-child { border-bottom: none; }
+
+  .rule-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent-dim);
+    padding-top: 0.15rem;
+  }
+
+  .rule-text {
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .rule-text strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* SUBJECT BLOCKS */
+  .subject-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .chapter-list {
+    list-style: none;
+    columns: 2;
+    gap: 0.5rem;
+  }
+
+  .chapter-list li {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    padding: 0.2rem 0;
+    break-inside: avoid;
+  }
+
+  .chapter-list li::before {
+    content: '— ';
+    color: var(--text-dim);
+  }
+
+  /* PROGRESS TRACKER */
+  .progress-grid {
+    display: grid;
+    grid-template-columns: repeat(18, 1fr);
+    gap: 4px;
+  }
+
+  .day-box {
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .day-box:hover { border-color: var(--accent-dim); }
+  .day-box.done { background: var(--green); border-color: var(--green); color: #fff; }
+  .day-box.today { border-color: var(--accent); color: var(--accent); }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  /* EXAM DATE */
+  .exam-info {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .exam-info .exam-text {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .exam-info .exam-text strong {
+    color: var(--text);
+    font-style: normal;
+  }
+
+  .war-cry {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 4rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .header { animation: fadeUp 0.5s ease both; }
+  .mantra { animation: fadeUp 0.5s 0.1s ease both; }
+  .card { animation: fadeUp 0.5s 0.15s ease both; }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="title-block">
+      <h1>The <span>18-Day</span> Campaign</h1>
+      <div class="subtitle">NEB Board Examination — Physics · Chemistry · Mathematics</div>
+    </div>
+    <div class="countdown-block">
+      <div id="days-remaining">—</div>
+      <div class="label">days remaining</div>
+      <div id="today-date"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- MANTRA -->
+  <div>
+    <div class="section-label">First principles</div>
+    <div class="mantra">
+      <p>You are not learning. You are excavating. The knowledge exists — the gap created rust, not erasure.</p>
+      <p>Re-reading notes feels productive and accomplishes nearly nothing. The only honest measure of what you know is what you can solve. Problems first, always.</p>
+    </div>
+  </div>
+
+  <!-- DAY TRACKER -->
+  <div>
+    <div class="section-label">Daily log — ✓ success &nbsp;·&nbsp; ✕ failure</div>
+    <div class="tracker-list" id="tracker-list"></div>
+    <div class="tracker-summary" id="tracker-summary"></div>
+  </div>
+
+  <!-- DAILY ROUTINE -->
+  <div>
+    <div class="section-label">Daily structure</div>
+    <div class="card">
+      <div class="routine-row">
+        <div class="time-label">07:30</div>
+        <div class="routine-desc">Wake. No phone for 20 minutes. <small>Your brain is most receptive in the first two hours. Do not waste it on someone else's content.</small></div>
+      </div>
+      <div class="routine-row">
+        <div class="time-label">08:00 – 10:30</div>
+        <div class="routine-desc">Primary block — hardest material of the day. <small>This is where Tier 2 and Tier 3 chapters live. Deep work, no interruptions.</small></div>
+      </div>
+      <div class="routine-row">
+        <div class="time-label">10:30 – 11:00</div>
+        <div class="routine-desc">Break. Walk. Eat. Not YouTube. <small>The distinction matters.</small></div>
+      </div>
+      <div class="routine-row">
+        <div class="time-label">11:00 – 12:00</div>
+        <div class="routine-desc">Past paper questions on the morning's material. <small>Test what you just revised immediately. Do not skip this step.</small></div>
+      </div>
+      <div class="routine-row">
+        <div class="time-label">12:00 – 17:00</div>
+        <div class="routine-desc">Rest, meals, life. <small>Non-negotiable recovery. Fatigue is the enemy of retention.</small></div>
+      </div>
+      <div class="routine-row">
+        <div class="time-label">17:00 – 19:00</div>
+        <div class="routine-desc">Evening block — problems, past papers, Tier 1 scans. <small>Lighter cognitive load. Consolidation, not new learning.</small></div>
+      </div>
+      <div class="routine-row">
+        <div class="time-label">21:30 – 22:00</div>
+        <div class="routine-desc">Night recall test. <small>Close the books. Write 10 key formulas or derivations from memory. If you cannot, you do not know them.</small></div>
+      </div>
+      <div class="routine-row">
+        <div class="time-label">22:00 – 22:30</div>
+        <div class="routine-desc">Lights out. <small>Sleep is when memory consolidates. Staying up is not studying — it is self-sabotage with extra steps.</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRIAGE SYSTEM -->
+  <div>
+    <div class="section-label">The triage system — treat nothing equally</div>
+    <div class="tier tier-1">
+      <div class="tier-header">
+        <div class="tier-name">Tier 1 — Quick Confirm</div>
+        <div class="tier-time">30–45 min per chapter</div>
+      </div>
+      <div class="tier-desc">Chapters you believe you know. Skim headings, write one key derivation, attempt 5–10 past paper questions. Score well instinctively? Mark it done. Move on. Do not linger out of anxiety.</div>
+    </div>
+    <div class="tier tier-2">
+      <div class="tier-header">
+        <div class="tier-name">Tier 2 — Focused Revival</div>
+        <div class="tier-time">2–3 hours per chapter</div>
+      </div>
+      <div class="tier-desc">Chapters where cracks appear. Read the concept once, write the key derivation once, then go straight to problems. No passive re-reading loops. Problems reveal gaps faster than reading fills them.</div>
+    </div>
+    <div class="tier tier-3">
+      <div class="tier-header">
+        <div class="tier-name">Tier 3 — Selective Triage</div>
+        <div class="tier-time">4–5 hours max — then decide</div>
+      </div>
+      <div class="tier-desc">Chapters that are nearly blank. Ask one question ruthlessly: is this chapter high-yield in NEB past papers? If yes — invest. If no — abandon without guilt. Martyrdom over a low-frequency chapter is a luxury you cannot afford.</div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="two-col">
+    <div>
+      <div class="section-label">Inviolable rules</div>
+      <div class="card">
+        <div class="rule-item"><div class="rule-num">01</div><div class="rule-text"><strong>Problems first.</strong> If you can solve it, you know it. If you cannot, then consult the theory. Not before.</div></div>
+        <div class="rule-item"><div class="rule-num">02</div><div class="rule-text"><strong>No YouTube lectures.</strong> 5-hour videos are for people with 5 months. You have 18 days.</div></div>
+        <div class="rule-item"><div class="rule-num">03</div><div class="rule-text"><strong>Treat no chapter equally.</strong> Triage is not laziness — it is strategy. A general who defends every position defends none.</div></div>
+        <div class="rule-item"><div class="rule-num">04</div><div class="rule-text"><strong>Write derivations by hand.</strong> For NEB long-form, the hand must know it, not just the eye.</div></div>
+        <div class="rule-item"><div class="rule-num">05</div><div class="rule-text"><strong>Past papers are the syllabus.</strong> What NEB has asked before, it will ask again. This is not a philosophy — it is a pattern.</div></div>
+        <div class="rule-item"><div class="rule-num">06</div><div class="rule-text"><strong>No heroic late nights.</strong> Fatigue degrades recall. A sharp 4 hours beats a groggy 8.</div></div>
+        <div class="rule-item"><div class="rule-num">07</div><div class="rule-text"><strong>Daily recall test.</strong> If you cannot write it from memory at 21:30, you do not know it yet.</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">The illusions to avoid</div>
+      <div class="card">
+        <div class="rule-item"><div class="rule-num">✗</div><div class="rule-text"><strong>Re-reading notes</strong> — feels productive, encodes almost nothing.</div></div>
+        <div class="rule-item"><div class="rule-num">✗</div><div class="rule-text"><strong>Highlighting textbooks</strong> — a form of decorating, not studying.</div></div>
+        <div class="rule-item"><div class="rule-num">✗</div><div class="rule-text"><strong>Watching lecture after lecture</strong> — passive consumption masquerading as effort.</div></div>
+        <div class="rule-item"><div class="rule-num">✗</div><div class="rule-text"><strong>Studying what you already know</strong> because it feels good — comfort is not progress.</div></div>
+        <div class="rule-item"><div class="rule-num">✗</div><div class="rule-text"><strong>Perfecting one chapter</strong> at the expense of three others — completionism is a trap.</div></div>
+        <div class="rule-item"><div class="rule-num">✗</div><div class="rule-text"><strong>Panicking as though starting from zero</strong> — you are not. You are excavating, not building.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBJECT CHAPTERS -->
+  <div>
+    <div class="section-label">NEB syllabus — click chapter to mark complete</div>
+    <div class="three-col" id="syllabus-grid"></div>
+  </div>
+
+  <!-- CLOSING -->
+  <div class="exam-info">
+    <div class="exam-text">NEB Grade 12 Board Examination — <strong>approximately 18 days from 3 April 2026.</strong><br>Long-form descriptive. Derivations. Theory. Problems. All by hand.</div>
+    <div class="war-cry">Execute. Don't ruminate.</div>
+  </div>
+
+</div>
+
+<footer>
+  Prepared by Alfred — in service of Master Siddharth &nbsp;·&nbsp; Campaign commenced 3 April 2026
+</footer>
+
+<script>
+  // ── CONSTANTS ──────────────────────────────────────────────────────────────
+  const START_DATE  = new Date('2026-04-03');
+  const TOTAL_DAYS  = 18;
+  const DAY_KEY     = 'neb_day_states';    // { index: 'success'|'failure' }
+  const CHAP_KEY    = 'neb_chap_done';     // Set of "subject::chapter" strings
+
+  // ── SYLLABUS DATA ──────────────────────────────────────────────────────────
+  const SYLLABUS = [
+    {
+      subject: 'Physics',
+      groups: [
+        { label: 'Mechanics & Properties of Matter', chapters: ['Rotational dynamics', 'Periodic motion', 'Fluid statics'] },
+        { label: 'Heat & Thermodynamics', chapters: ['First law of thermodynamics', 'Second law of thermodynamics'] },
+        { label: 'Wave & Optics', chapters: ['Wave motion', 'Mechanical waves', 'Wave in pipes and strings', 'Acoustic phenomena', 'Nature and propagation of light', 'Interference', 'Diffraction', 'Polarization'] },
+        { label: 'Electricity & Magnetism', chapters: ['Electrical circuits', 'Thermoelectric effects', 'Magnetic field', 'Magnetic properties of materials', 'Electromagnetic induction', 'Alternating currents'] },
+        { label: 'Modern Physics', chapters: ['Electrons', 'Photons', 'Semiconductor devices', 'Quantization of energy', 'Radioactivity and nuclear reaction', 'Recent trends in physics'] },
+      ]
+    },
+    {
+      subject: 'Chemistry',
+      groups: [
+        { label: 'Physical Chemistry', chapters: ['Volumetric Analysis', 'Ionic Equilibrium', 'Chemical Kinetics', 'Thermodynamics', 'Electrochemistry'] },
+        { label: 'Inorganic Chemistry', chapters: ['Transition Metals', 'Studies of Heavy Metals'] },
+        { label: 'Organic Chemistry', chapters: ['Haloalkanes', 'Haloarenes', 'Alcohol', 'Phenols', 'Ethers', 'Aldehydes and Ketones', 'Carboxylic Acid and its Derivatives', 'Nitro Compounds', 'Amines', 'Organometallic Compounds'] },
+        { label: 'Applied Chemistry', chapters: ['Chemistry in the service of mankind', 'Cement', 'Paper and Pulp', 'Nuclear Chemistry and Applications of Radioactivity'] },
+      ]
+    },
+    {
+      subject: 'Mathematics',
+      groups: [
+        { label: 'Algebra', chapters: ['Permutation and Combination', 'Binomial Theorem', 'Elementary Group Theory', 'Complex Numbers', 'Quadratic Equations', 'Sequence and Series', 'Matrix-based System of Linear Equations'] },
+        { label: 'Trigonometry', chapters: ['Inverse Circular Functions', 'Trigonometric Equations and General Values'] },
+        { label: 'Analytical Geometry', chapters: ['Conic Section', 'Co-ordinates in Space'] },
+        { label: 'Vectors', chapters: ['Product of Vectors'] },
+        { label: 'Statistics & Probability', chapters: ['Correlation and Regression', 'Probability'] },
+        { label: 'Calculus', chapters: ['Derivatives', 'Anti-derivatives', 'Differential Equations'] },
+        { label: 'Computational Methods', chapters: ['Linear Programming Problems', 'System of Linear Equations'] },
+      ]
+    }
+  ];
+
+  // ── STORAGE HELPERS ────────────────────────────────────────────────────────
+  function getDayStates() {
+    try { return JSON.parse(localStorage.getItem(DAY_KEY)) || {}; } catch { return {}; }
+  }
+  function setDayState(i, val) {
+    const s = getDayStates(); s[i] = val;
+    localStorage.setItem(DAY_KEY, JSON.stringify(s));
+  }
+  function getChapDone() {
+    try { return new Set(JSON.parse(localStorage.getItem(CHAP_KEY)) || []); } catch { return new Set(); }
+  }
+  function toggleChap(key) {
+    const s = getChapDone();
+    s.has(key) ? s.delete(key) : s.add(key);
+    localStorage.setItem(CHAP_KEY, JSON.stringify([...s]));
+  }
+
+  // ── COUNTDOWN ──────────────────────────────────────────────────────────────
+  function getTodayIndex() {
+    return Math.floor((new Date() - START_DATE) / 86400000);
+  }
+  function updateCountdown() {
+    const idx = getTodayIndex();
+    document.getElementById('days-remaining').textContent = Math.max(0, TOTAL_DAYS - idx);
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'long' });
+  }
+
+  // ── DAY TRACKER ────────────────────────────────────────────────────────────
+  function dayLabel(i) {
+    const d = new Date(START_DATE);
+    d.setDate(d.getDate() + i);
+    return d.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+  }
+
+  function buildTracker() {
+    const list    = document.getElementById('tracker-list');
+    const summary = document.getElementById('tracker-summary');
+    const states  = getDayStates();
+    const todayI  = getTodayIndex();
+    list.innerHTML = '';
+
+    for (let i = 0; i < TOTAL_DAYS; i++) {
+      const state = states[i] || null;
+      const row   = document.createElement('div');
+      row.className = 'tracker-row';
+      if (i === todayI) row.classList.add('is-today');
+      if (state === 'success') row.classList.add('is-success');
+      if (state === 'failure') row.classList.add('is-failure');
+
+      const dayLbl  = document.createElement('div');
+      dayLbl.className = 'tracker-day-label';
+      dayLbl.textContent = `Day ${i + 1}`;
+
+      const dateLbl = document.createElement('div');
+      dateLbl.className = 'tracker-date';
+      dateLbl.textContent = dayLabel(i);
+
+      const btns = document.createElement('div');
+      btns.className = 'tracker-btns';
+
+      const tick = document.createElement('button');
+      tick.className = 'tracker-btn' + (state === 'success' ? ' active-success' : '');
+      tick.textContent = '✓';
+      tick.title = 'Successful day';
+      tick.onclick = () => { setDayState(i, state === 'success' ? null : 'success'); buildTracker(); };
+
+      const cross = document.createElement('button');
+      cross.className = 'tracker-btn' + (state === 'failure' ? ' active-failure' : '');
+      cross.textContent = '✕';
+      cross.title = 'Unsuccessful day';
+      cross.onclick = () => { setDayState(i, state === 'failure' ? null : 'failure'); buildTracker(); };
+
+      btns.appendChild(tick);
+      btns.appendChild(cross);
+      row.appendChild(dayLbl);
+      row.appendChild(dateLbl);
+      row.appendChild(btns);
+      list.appendChild(row);
+    }
+
+    const vals    = Object.values(getDayStates());
+    const successes = vals.filter(v => v === 'success').length;
+    const failures  = vals.filter(v => v === 'failure').length;
+    const remaining = TOTAL_DAYS - successes - failures;
+    summary.innerHTML = `
+      <span><span class="dot dot-green"></span>${successes} successful</span>
+      <span><span class="dot dot-red"></span>${failures} unsuccessful</span>
+      <span><span class="dot dot-dim"></span>${remaining} unmarked</span>`;
+  }
+
+  // ── SYLLABUS BUILDER ───────────────────────────────────────────────────────
+  function buildSyllabus() {
+    const grid = document.getElementById('syllabus-grid');
+    grid.innerHTML = '';
+    const done = getChapDone();
+
+    SYLLABUS.forEach(({ subject, groups }) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const tag = document.createElement('div');
+      tag.className = 'subject-tag';
+      tag.textContent = subject;
+      card.appendChild(tag);
+
+      let totalChaps = 0, doneChaps = 0;
+
+      groups.forEach(({ label, chapters }) => {
+        const grp = document.createElement('div');
+        grp.className = 'chapter-group';
+
+        const grpLabel = document.createElement('div');
+        grpLabel.className = 'chapter-group-label';
+        grpLabel.textContent = label;
+        grp.appendChild(grpLabel);
+
+        chapters.forEach(ch => {
+          const key  = `${subject}::${ch}`;
+          const isDone = done.has(key);
+          totalChaps++;
+          if (isDone) doneChaps++;
+
+          const item = document.createElement('div');
+          item.className = 'chapter-item' + (isDone ? ' done' : '');
+
+          const tick = document.createElement('div');
+          tick.className = 'chapter-tick';
+          tick.textContent = '✓';
+
+          const name = document.createElement('span');
+          name.className = 'chapter-name';
+          name.textContent = ch;
+
+          item.appendChild(tick);
+          item.appendChild(name);
+          item.addEventListener('click', () => { toggleChap(key); buildSyllabus(); });
+          grp.appendChild(item);
+        });
+
+        card.appendChild(grp);
+      });
+
+      const progress = document.createElement('div');
+      progress.className = 'chapter-progress';
+      progress.innerHTML = `<span>${doneChaps}</span> / ${totalChaps} chapters done`;
+      card.appendChild(progress);
+
+      grid.appendChild(card);
+    });
+  }
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  updateCountdown();
+  buildTracker();
+  buildSyllabus();
+</script>
+</body>
+</html>
